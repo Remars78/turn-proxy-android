@@ -69,10 +69,6 @@ jobs:
           key: go-gomobile-${{ runner.os }}-${{ env.GO_VERSION }}-${{ env.GOMOBILE_VERSION }}
           restore-keys: |
             go-gomobile-${{ runner.os }}-${{ env.GO_VERSION }}-
-            ~/go/bin/gobind
-          key: gomobile-${{ runner.os }}-${{ env.GO_VERSION }}-${{ env.GOMOBILE_VERSION }}
-          restore-keys: |
-            gomobile-${{ runner.os }}-${{ env.GO_VERSION }}-
 
       - name: Set up Android NDK
         run: |
