@@ -378,6 +378,16 @@
     <string name="split_tunnel_include_empty">Nothing selected - no app will go through the VPN</string>
     <string name="split_tunnel_status_off">Split tunneling is off</string>
     <string name="split_tunnel_status_on">Split tunneling is on</string>
+    <string name="split_tunnel_tab_apps">Apps</string>
+    <string name="split_tunnel_tab_domains">Domain Zones</string>
+    <string name="domain_filter_title">Bypass for domain zones</string>
+    <string name="domain_filter_desc">Traffic to specified domain zones and sites goes directly bypassing VPN via Smart DNS</string>
+    <string name="domain_filter_zones_label">Domain zones (comma-separated)</string>
+    <string name="domain_filter_zones_hint">ru, рф, su, by</string>
+    <string name="domain_filter_domains_label">Additional domains (comma-separated)</string>
+    <string name="domain_filter_domains_hint">example.com, api.site.org</string>
+    <string name="domain_filter_presets">Popular zones:</string>
+    <string name="domain_filter_off_hint">Enable to configure bypassed zones and domains</string>
 
     <!-- Servers sheet -->
     <string name="servers_sheet_title">Servers</string>

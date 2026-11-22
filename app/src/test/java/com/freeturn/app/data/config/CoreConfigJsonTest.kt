@@ -219,4 +219,16 @@ class CoreConfigJsonTest {
             o["vk"]!!.jsonObject["streamsPerCred"]!!.jsonPrimitive.content.toInt()
         )
     }
+
+    @Test
+    fun routingConfigIncludedWhenDomainFilterEnabled() {
+        val off = parse(base.copy(domainFilterEnabled = false))
+        assertFalse(off.containsKey("routing"))
+
+        val on = parse(base.copy(domainFilterEnabled = true, bypassZones = "ru, рф", bypassDomains = "example.com"))
+        assertTrue(on.containsKey("routing"))
+        val routing = on["routing"]!!.jsonObject
+        assertTrue(routing.containsKey("bypassZones"))
+        assertTrue(routing.containsKey("bypassDomains"))
+    }
 }

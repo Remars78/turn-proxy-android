@@ -25,6 +25,9 @@ data class BackupData(
     val suppressTgPrompt: Boolean,
     val splitSharedMode: String? = null,
     val splitSharedApps: String = "",
+    val splitSharedDomainFilterEnabled: Boolean = false,
+    val splitSharedBypassZones: String = com.freeturn.app.data.config.ClientConfig.DEFAULT_BYPASS_ZONES,
+    val splitSharedBypassDomains: String = "",
     val themeMode: String = ThemeMode.SYSTEM,
     val amoled: Boolean = false
 )
@@ -50,6 +53,9 @@ object SettingsBackup {
         data.splitSharedMode?.let {
             put("splitSharedMode", it)
             put("splitSharedApps", data.splitSharedApps)
+            put("splitSharedDomainFilterEnabled", data.splitSharedDomainFilterEnabled)
+            put("splitSharedBypassZones", data.splitSharedBypassZones)
+            put("splitSharedBypassDomains", data.splitSharedBypassDomains)
         }
         put("themeMode", data.themeMode)
         put("amoled", data.amoled)
@@ -84,6 +90,9 @@ object SettingsBackup {
             suppressTgPrompt = o.optBoolean("suppressTgPrompt", false),
             splitSharedMode = o.optString("splitSharedMode").takeIf { it.isNotBlank() },
             splitSharedApps = o.optString("splitSharedApps"),
+            splitSharedDomainFilterEnabled = o.optBoolean("splitSharedDomainFilterEnabled", false),
+            splitSharedBypassZones = o.optString("splitSharedBypassZones", com.freeturn.app.data.config.ClientConfig.DEFAULT_BYPASS_ZONES),
+            splitSharedBypassDomains = o.optString("splitSharedBypassDomains"),
             themeMode = ThemeMode.normalize(o.optString("themeMode")),
             amoled = o.optBoolean("amoled", false)
         )

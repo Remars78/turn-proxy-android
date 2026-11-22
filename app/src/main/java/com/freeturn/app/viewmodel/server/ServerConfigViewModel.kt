@@ -125,6 +125,18 @@ class ServerConfigViewModel(
         viewModelScope.launch { prefs.setSplitTunnelRule(apps = value.trim()) }
     }
 
+    fun setDomainFilterEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setDomainFilterRule(enabled = enabled) }
+    }
+
+    fun setBypassZones(zones: String) {
+        viewModelScope.launch { prefs.setDomainFilterRule(zones = zones.trim()) }
+    }
+
+    fun setBypassDomains(domains: String) {
+        viewModelScope.launch { prefs.setDomainFilterRule(domains = domains.trim()) }
+    }
+
     fun setSplitShared(enabled: Boolean) {
         viewModelScope.launch { prefs.setSplitShared(enabled) }
     }

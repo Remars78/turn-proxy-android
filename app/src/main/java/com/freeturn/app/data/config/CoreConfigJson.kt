@@ -27,6 +27,7 @@ data class CoreConfigJson(
     /** Только для `proxy.mode = tcp`: в udp ядро отвергает любое отличие от своего дефолта. */
     val kcp: Kcp? = null,
     val tunnel: Tunnel,
+    val routing: Routing? = null,
 ) {
     @Serializable
     data class Turn(val n: Int, val transport: String, val host: String, val port: String)
@@ -67,6 +68,12 @@ data class CoreConfigJson(
 
     @Serializable
     data class Tunnel(val mode: String, val config: String, val mtu: Int)
+
+    @Serializable
+    data class Routing(
+        val bypassZones: List<String> = emptyList(),
+        val bypassDomains: List<String> = emptyList(),
+    )
 
     companion object {
         // null в kcp/bond опускается ради дефолтов ядра и совместимости со старыми AAR.
@@ -120,6 +127,21 @@ fun ClientConfig.toCoreJson(
     // Ядро поднимает встроенный туннель только поверх udp; UI тоже гасит выбор tcp.
     val tcpMode = srv.tcpMode && !wireGuardActive
 
+    val routingConfig = if (domainFilterEnabled) {
+        val zonesList = bypassZones.split(',', ' ', '\n', '\t')
+            .map { it.trim().trimStart('.') }
+            .filter { it.isNotEmpty() }
+        val domainsList = bypassDomains.split(',', ' ', '\n', '\t')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        if (zonesList.isNotEmpty() || domainsList.isNotEmpty()) {
+            CoreConfigJson.Routing(
+                bypassZones = zonesList,
+                bypassDomains = domainsList
+            )
+        } else null
+    } else null
+
     return CoreConfigJson.encode(
         CoreConfigJson(
             peer = serverAddress,
@@ -171,6 +193,7 @@ fun ClientConfig.toCoreJson(
                 config = if (wireGuardActive) wireGuardConfig else "",
                 mtu = ClientConfig.WG_MTU,
             ),
+            routing = routingConfig,
         )
     )
 }

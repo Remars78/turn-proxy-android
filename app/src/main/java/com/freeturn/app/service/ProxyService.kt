@@ -263,6 +263,7 @@ class ProxyService : VpnService() {
             return
         }
         log.add("Сессия $session: запуск принят ядром")
+        engine.setCarrierDnsServers(network.physicalDnsServers())
         if (hotspot) startHotspot(session, prefs.hotspotConfig())
     }
 
@@ -340,12 +341,14 @@ class ProxyService : VpnService() {
         if (stopping.get() || !engine.isRunning) return
         val slept = (SystemClock.elapsedRealtime() - SystemClock.uptimeMillis() - sleptMillis) / 1000
         log.add("Смена сети - переподключение (сон с прошлой проверки $slept c)")
+        engine.setCarrierDnsServers(network.physicalDnsServers())
         withCoreDns { session, dns -> engine.reconnect(session, dns) }
     }
 
     private fun onDnsChanged() {
         if (stopping.get() || !engine.isRunning) return
         log.add("Сеть: сменились DNS - обновляем резолверы ядра")
+        engine.setCarrierDnsServers(network.physicalDnsServers())
         withCoreDns { session, dns -> engine.setDnsServers(session, dns) }
     }
 

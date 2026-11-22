@@ -407,6 +407,16 @@
     <string name="split_tunnel_include_empty">Ничего не выбрано - через VPN не пойдёт ни одно приложение</string>
     <string name="split_tunnel_status_off">Раздельное туннелирование выключено</string>
     <string name="split_tunnel_status_on">Раздельное туннелирование включено</string>
+    <string name="split_tunnel_tab_apps">Приложения</string>
+    <string name="split_tunnel_tab_domains">Доменные зоны</string>
+    <string name="domain_filter_title">Обход для доменных зон</string>
+    <string name="domain_filter_desc">Трафик указанных доменных зон и сайтов направляется напрямую в обход VPN через Smart DNS</string>
+    <string name="domain_filter_zones_label">Доменные зоны (через запятую)</string>
+    <string name="domain_filter_zones_hint">ru, рф, su, by</string>
+    <string name="domain_filter_domains_label">Дополнительные домены (через запятую)</string>
+    <string name="domain_filter_domains_hint">example.com, api.site.org</string>
+    <string name="domain_filter_presets">Популярные зоны:</string>
+    <string name="domain_filter_off_hint">Включите, чтобы настроить исключаемые зоны и домены</string>
 
     <!-- Servers sheet -->
     <string name="servers_sheet_title">Серверы</string>

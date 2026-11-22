@@ -82,6 +82,13 @@ class ProxyEngine(
 
     val isRunning: Boolean get() = running != 0L
 
+    fun setCarrierDnsServers(servers: String) {
+        try {
+            Mobile.setCarrierDNSServers(servers)
+        } catch (_: Throwable) {
+        }
+    }
+
     /**
      * Заявка на сессию. Владелец гасит по этому id только свою: пока он
      * останавливается, его место мог занять следующий старт.
@@ -237,6 +244,7 @@ class ProxyEngine(
 
         override fun onLog(level: String, msg: String, unixMillis: Long) {
             if (running == 0L) return
+            android.util.Log.i("FreeTurnCore", "[$level] $msg")
             log.add(msg, level.toLogLevel())
         }
 

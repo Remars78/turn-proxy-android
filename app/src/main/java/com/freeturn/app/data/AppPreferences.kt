@@ -64,6 +64,9 @@ class AppPreferences(context: Context) {
         val HOTSPOT_UDP = booleanPreferencesKey("hotspot_udp")
         val SPLIT_SHARED_MODE = stringPreferencesKey("split_shared_mode")
         val SPLIT_SHARED_APPS = stringPreferencesKey("split_shared_apps")
+        val SPLIT_SHARED_DOMAIN_FILTER_ENABLED = booleanPreferencesKey("split_shared_domain_filter_enabled")
+        val SPLIT_SHARED_BYPASS_ZONES = stringPreferencesKey("split_shared_bypass_zones")
+        val SPLIT_SHARED_BYPASS_DOMAINS = stringPreferencesKey("split_shared_bypass_domains")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val AMOLED = booleanPreferencesKey("amoled")
         val SERVERS_JSON = stringPreferencesKey("servers_json")
@@ -152,7 +155,15 @@ class AppPreferences(context: Context) {
 
     /** Общие правила раздельного туннелирования; null - ещё не созданы. */
     val splitSharedFlow: Flow<SplitRules?> = prefFlow { p ->
-        p[SPLIT_SHARED_MODE]?.let { SplitRules(it, p[SPLIT_SHARED_APPS].orEmpty()) }
+        p[SPLIT_SHARED_MODE]?.let {
+            SplitRules(
+                mode = it,
+                apps = p[SPLIT_SHARED_APPS].orEmpty(),
+                domainFilterEnabled = p[SPLIT_SHARED_DOMAIN_FILTER_ENABLED] ?: false,
+                bypassZones = p[SPLIT_SHARED_BYPASS_ZONES] ?: ClientConfig.DEFAULT_BYPASS_ZONES,
+                bypassDomains = p[SPLIT_SHARED_BYPASS_DOMAINS].orEmpty()
+            )
+        }
     }
 
     /** Конфиг активного сервера; правила туннелирования общие, если включена галочка. */
@@ -161,7 +172,13 @@ class AppPreferences(context: Context) {
 
     private fun ClientConfig.withShared(shared: SplitRules?): ClientConfig =
         if (splitTunnelShared && shared != null) {
-            copy(splitTunnelMode = shared.mode, splitTunnelApps = shared.apps)
+            copy(
+                splitTunnelMode = shared.mode,
+                splitTunnelApps = shared.apps,
+                domainFilterEnabled = shared.domainFilterEnabled,
+                bypassZones = shared.bypassZones,
+                bypassDomains = shared.bypassDomains
+            )
         } else this
 
     /** Конфиг переданного сервера с применёнными общими правилами (для запуска туннеля). */
@@ -429,6 +446,14 @@ class AppPreferences(context: Context) {
         context.dataStore.edit { it.updateSplitTunnelRule(mode, apps) }
     }
 
+    suspend fun setDomainFilterRule(
+        enabled: Boolean? = null,
+        zones: String? = null,
+        domains: String? = null
+    ) {
+        context.dataStore.edit { it.updateDomainFilterRule(enabled, zones, domains) }
+    }
+
     /** Общий набор и флаг профиля меняются одним атомарным снимком. */
     suspend fun setSplitShared(enabled: Boolean) {
         context.dataStore.edit { it.updateSplitShared(enabled) }
@@ -483,6 +508,9 @@ class AppPreferences(context: Context) {
             suppressTgPrompt = suppressTgPromptFlow.first(),
             splitSharedMode = splitSharedFlow.first()?.mode,
             splitSharedApps = splitSharedFlow.first()?.apps.orEmpty(),
+            splitSharedDomainFilterEnabled = splitSharedFlow.first()?.domainFilterEnabled ?: false,
+            splitSharedBypassZones = splitSharedFlow.first()?.bypassZones ?: ClientConfig.DEFAULT_BYPASS_ZONES,
+            splitSharedBypassDomains = splitSharedFlow.first()?.bypassDomains.orEmpty(),
             themeMode = themeModeFlow.first(),
             amoled = amoledFlow.first()
         )
@@ -519,6 +547,9 @@ class AppPreferences(context: Context) {
             data.splitSharedMode?.let {
                 prefs[SPLIT_SHARED_MODE] = it
                 prefs[SPLIT_SHARED_APPS] = data.splitSharedApps
+                prefs[SPLIT_SHARED_DOMAIN_FILTER_ENABLED] = data.splitSharedDomainFilterEnabled
+                prefs[SPLIT_SHARED_BYPASS_ZONES] = data.splitSharedBypassZones
+                prefs[SPLIT_SHARED_BYPASS_DOMAINS] = data.splitSharedBypassDomains
             }
         }
         return data.servers.size
@@ -526,4 +557,10 @@ class AppPreferences(context: Context) {
 }
 
 /** Общие правила раздельного туннелирования. */
-data class SplitRules(val mode: String, val apps: String)
+data class SplitRules(
+    val mode: String,
+    val apps: String,
+    val domainFilterEnabled: Boolean = false,
+    val bypassZones: String = ClientConfig.DEFAULT_BYPASS_ZONES,
+    val bypassDomains: String = ""
+)

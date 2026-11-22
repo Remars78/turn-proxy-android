@@ -97,4 +97,20 @@ class ServerJsonTest {
         val raw = """[42,{"id":"1","name":"s"}]"""
         assertEquals("1", ServerJson.decodeListOrNull(raw)!!.single().id)
     }
+
+    @Test
+    fun `domainFilter persists across round trip`() {
+        val server = Server(
+            name = "df",
+            client = ClientConfig(
+                domainFilterEnabled = true,
+                bypassZones = "ru, by",
+                bypassDomains = "test.org"
+            )
+        )
+        val decoded = ServerJson.decodeList(ServerJson.encodeList(listOf(server))).single()
+        assertEquals(true, decoded.client.domainFilterEnabled)
+        assertEquals("ru, by", decoded.client.bypassZones)
+        assertEquals("test.org", decoded.client.bypassDomains)
+    }
 }

@@ -77,6 +77,9 @@ internal object ServerJson {
             put("splitTunnelMode", p.client.splitTunnelMode)
             put("splitTunnelApps", p.client.splitTunnelApps)
             put("splitTunnelShared", p.client.splitTunnelShared)
+            put("domainFilterEnabled", p.client.domainFilterEnabled)
+            put("bypassZones", p.client.bypassZones)
+            put("bypassDomains", p.client.bypassDomains)
             put("logsEnabled", p.client.logsEnabled)
             put("clientId", p.client.clientId)
         })
@@ -144,6 +147,9 @@ internal object ServerJson {
                 },
                 splitTunnelApps = cliO.optString("splitTunnelApps"),
                 splitTunnelShared = cliO.optBoolean("splitTunnelShared", false),
+                domainFilterEnabled = cliO.optBoolean("domainFilterEnabled", false),
+                bypassZones = cliO.optString("bypassZones", ClientConfig.DEFAULT_BYPASS_ZONES),
+                bypassDomains = cliO.optString("bypassDomains", ""),
                 logsEnabled = cliO.optBoolean("logsEnabled", true),
                 clientId = cliO.optString("clientId")
             ),
