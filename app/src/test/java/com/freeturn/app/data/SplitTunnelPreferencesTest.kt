@@ -85,4 +85,20 @@ class SplitTunnelPreferencesTest {
         p.updateSplitTunnelRule(SplitTunnelMode.ALL, null)
         assertEquals(broken, p)
     }
+
+    @Test fun `domain filter shared edits and leaving work properly`() {
+        val p = prefs()
+        p.updateSplitShared(true)
+        p.updateDomainFilterRule(enabled = true, zones = "ru, su", domains = "test.com")
+        assertEquals(true, p[AppPreferences.SPLIT_SHARED_DOMAIN_FILTER_ENABLED])
+        assertEquals("ru, su", p[AppPreferences.SPLIT_SHARED_BYPASS_ZONES])
+        assertEquals("test.com", p[AppPreferences.SPLIT_SHARED_BYPASS_DOMAINS])
+        assertEquals(true, p.activeSplitClient().domainFilterEnabled)
+        assertEquals("ru, su", p.activeSplitClient().bypassZones)
+        assertEquals("test.com", p.activeSplitClient().bypassDomains)
+        p.updateSplitShared(false)
+        assertEquals(true, p.activeSplitClient().domainFilterEnabled)
+        assertEquals("ru, su", p.activeSplitClient().bypassZones)
+        assertEquals("test.com", p.activeSplitClient().bypassDomains)
+    }
 }
